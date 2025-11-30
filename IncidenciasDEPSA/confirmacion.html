@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Registrado</title>
+    <link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <h2 class="title">Incidencia Registrada Exitosamente</h2>
+
+        <div class="card">
+
+            <p style="font-size:18px;">
+                <strong>Número de Ticket:</strong>
+                <span id="ticketNum"></span>
+            </p>
+
+            <p>
+                <strong>Prioridad:</strong>
+                <span id="prioridad" class="prioridad"></span>
+            </p>
+
+            <p>
+                <strong>SLA Estimado:</strong>
+                <span id="sla"></span>
+            </p>
+
+            <p>
+                <strong>Técnico Asignado:</strong>
+                <span id="tecnico"></span>
+            </p>
+
+        </div>
+
+        <br>
+
+        <a href="historial.html">
+            <button class="btn">Ver Historial de Tickets</button>
+        </a>
+
+        <br><br>
+
+        <a href="index.html">
+            <button class="btn" style="background:#455a64;">Registrar otra incidencia</button>
+        </a>
+    </div>
+
+    <script>
+        // Obtener parámetros enviados desde app.js
+        const params = new URLSearchParams(window.location.search);
+
+        const ticket = params.get("t");
+        const prioridad = params.get("p");
+        const sla = params.get("sla");
+        const tecnico = params.get("tec");
+
+        // Insertar datos en pantalla
+        document.getElementById("ticketNum").innerText = ticket;
+        document.getElementById("prioridad").innerText = prioridad;
+        document.getElementById("sla").innerText = sla;
+        document.getElementById("tecnico").innerText = tecnico;
+
+        // Colores segun prioridad
+        if (prioridad === "Crítica") {
+            document.getElementById("prioridad").classList.add("prioridad-critica");
+        } 
+        else if (prioridad === "Alta") {
+            document.getElementById("prioridad").classList.add("prioridad-alta");
+        } 
+        else if (prioridad === "Media") {
+            document.getElementById("prioridad").classList.add("prioridad-media");
+        } 
+        else if (prioridad === "Baja") {
+            document.getElementById("prioridad").classList.add("prioridad-baja");
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Mesa de Ayuda TI - Registrar Incidencia</title>
+    <link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <h2 class="title">Registro de Incidencia – Mesa de Ayuda TI</h2>
+
+        <form id="formIncidencia">
+
+            <!-- DATOS DEL USUARIO -->
+            <h3>Datos del Usuario</h3>
+
+            <label>Nombre completo:</label>
+            <input type="text" id="nombre" required>
+
+            <label>Área / Departamento:</label>
+            <select id="area" required>
+                <option value="">Seleccione un área</option>
+                <option value="Distribución">Distribución</option>
+                <option value="Contabilidad">Contabilidad</option>
+                <option value="Finanzas">Finanzas</option>
+                <option value="Ventas">Ventas</option>
+                <option value="Tesorería">Tesorería</option>
+                <option value="Almacén">Almacén</option>
+                <option value="Operador Comercial">Operador Comercial</option>
+                <option value="Logística">Logística</option>
+                <option value="Recursos Humanos">Recursos Humanos</option>
+                <option value="Facturación">Facturación</option>
+                <option value="Servicio al Cliente">Servicio al Cliente</option>
+                <option value="TI">TI</option>
+            </select>
+
+            <label>Correo corporativo:</label>
+            <input type="email" id="correo" required>
+
+            <label>Teléfono / Anexo:</label>
+            <input type="text" id="telefono">
+
+
+
+            <!-- DETALLES DEL INCIDENTE -->
+            <h3>Detalles del Incidente</h3>
+
+            <label>Categoría del incidente:</label>
+            <select id="categoria" required>
+                <option value="">Seleccione</option>
+                <option value="Hardware">Hardware (PC, impresora, laptop)</option>
+                <option value="Software">Software (ERP, aplicaciones)</option>
+                <option value="Red">Red / Conectividad (VPN, internet)</option>
+                <option value="Correo">Correo corporativo</option>
+                <option value="Accesos">Accesos y credenciales</option>
+                <option value="Otros">Otros</option>
+            </select>
+
+            <label>Impacto:</label>
+            <select id="impacto" required>
+                <option value="">Seleccione</option>
+                <option value="Alto">Alto</option>
+                <option value="Medio">Medio</option>
+                <option value="Bajo">Bajo</option>
+            </select>
+
+            <label>Urgencia:</label>
+            <select id="urgencia" required>
+                <option value="">Seleccione</option>
+                <option value="Alta">Alta</option>
+                <option value="Media">Media</option>
+                <option value="Baja">Baja</option>
+            </select>
+
+            <label>Descripción del problema:</label>
+            <textarea id="descripcion" required placeholder="Describa lo ocurrido, cuándo inició y si afecta su trabajo."></textarea>
+
+            <button type="submit" class="btn">Enviar incidencia</button>
+        </form>
+    </div>
+
+    <script src="assets/js/app.js"></script>
+
+</body>
+</html>

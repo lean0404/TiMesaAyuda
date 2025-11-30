@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Mesa de Ayuda TI</title>
+    <link rel="stylesheet" href="assets/css/estilos.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card-kpi {
+            padding: 22px;
+            border-radius: 10px;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .pendientes { background: #f57c00; }
+        .proceso { background: #1976d2; }
+        .resueltos { background: #2e7d32; }
+
+        .section-title {
+            margin-top: 40px;
+            font-size: 22px;
+            color: #0d47a1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2 class="title">Dashboard – Mesa de Ayuda TI</h2>
+
+        <!-- TARJETAS -->
+        <div class="card-grid">
+            <div class="card-kpi pendientes">Pendientes: <span id="kpiPendientes"></span></div>
+            <div class="card-kpi proceso">En Proceso: <span id="kpiProceso"></span></div>
+            <div class="card-kpi resueltos">Resueltos: <span id="kpiResueltos"></span></div>
+        </div>
+
+        <!-- GRAFICO BARRAS -->
+        <div class="chart-container">
+            <h3>Tickets por Estado</h3>
+            <canvas id="graficoEstados"></canvas>
+        </div>
+
+        <!-- GRAFICO PIE -->
+        <div class="chart-container">
+            <h3>Distribución de Estados</h3>
+            <canvas id="graficoPie"></canvas>
+        </div>
+
+        <!-- LISTAS DETALLADAS -->
+        
+        <!-- PENDIENTES -->
+        <h3 class="section-title">🟧 Tickets Pendientes</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Usuario</th>
+                    <th>Área</th>
+                    <th>Categoría</th>
+                    <th>Prioridad</th>
+                    <th>Asignado a</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody id="listaPendientes"></tbody>
+        </table>
+
+        <!-- EN PROCESO -->
+        <h3 class="section-title">🔵 Tickets En Proceso</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Usuario</th>
+                    <th>Área</th>
+                    <th>Categoría</th>
+                    <th>Prioridad</th>
+                    <th>Atendido por</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody id="listaProceso"></tbody>
+        </table>
+
+        <!-- RESUELTOS -->
+        <h3 class="section-title">🟩 Tickets Resueltos</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Usuario</th>
+                    <th>Área</th>
+                    <th>Categoría</th>
+                    <th>Prioridad</th>
+                    <th>Resuelto por</th>
+                    <th>Solución</th>
+                    <th>Cierre</th>
+                </tr>
+            </thead>
+            <tbody id="listaResueltos"></tbody>
+        </table>
+
+        <br><br>
+        <a href="tecnico.html"><button class="btn">Panel del Técnico</button></a>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            let lista = JSON.parse(localStorage.getItem("tickets")) || [];
+
+            let pendientes = lista.filter(t => t.estado === "Pendiente");
+            let proceso = lista.filter(t => t.estado === "En Proceso");
+            let resueltos = lista.filter(t => t.estado === "Resuelto");
+
+            // KPI
+            document.getElementById("kpiPendientes").innerText = pendientes.length;
+            document.getElementById("kpiProceso").innerText = proceso.length;
+            document.getElementById("kpiResueltos").innerText = resueltos.length;
+
+            // GRAFICO BARRAS
+            new Chart(document.getElementById("graficoEstados"), {
+                type: 'bar',
+                data: {
+                    labels: ["Pendientes", "En Proceso", "Resueltos"],
+                    datasets: [{
+                        label: "Cantidad de Tickets",
+                        data: [pendientes.length, proceso.length, resueltos.length],
+                        backgroundColor: ["#f57c00", "#1976d2", "#2e7d32"]
+                    }]
+                }
+            });
+
+            // GRAFICO PIE
+            new Chart(document.getElementById("graficoPie"), {
+                type: 'pie',
+                data: {
+                    labels: ["Pendientes", "En Proceso", "Resueltos"],
+                    datasets: [{
+                        data: [pendientes.length, proceso.length, resueltos.length],
+                        backgroundColor: ["#f57c00", "#1976d2", "#2e7d32"]
+                    }]
+                }
+            });
+
+            /* =======================================
+               Mostrar tablas según estado
+            ======================================== */
+
+            // 🟧 Pendientes
+            pendientes.forEach(t => {
+                document.getElementById("listaPendientes").innerHTML += `
+                    <tr>
+                        <td>${t.ticket}</td>
+                        <td>${t.nombre}</td>
+                        <td>${t.area}</td>
+                        <td>${t.categoria}</td>
+                        <td>${t.prioridad}</td>
+                        <td>${t.tecnico}</td>
+                        <td>${t.fecha}</td>
+                    </tr>
+                `;
+            });
+
+            // 🔵 En Proceso
+            proceso.forEach(t => {
+                document.getElementById("listaProceso").innerHTML += `
+                    <tr>
+                        <td>${t.ticket}</td>
+                        <td>${t.nombre}</td>
+                        <td>${t.area}</td>
+                        <td>${t.categoria}</td>
+                        <td>${t.prioridad}</td>
+                        <td>${t.atendiendoPor || t.tecnico}</td>
+                        <td>${t.fecha}</td>
+                    </tr>
+                `;
+            });
+
+            // 🟩 Resueltos
+            resueltos.forEach(t => {
+                document.getElementById("listaResueltos").innerHTML += `
+                    <tr>
+                        <td>${t.ticket}</td>
+                        <td>${t.nombre}</td>
+                        <td>${t.area}</td>
+                        <td>${t.categoria}</td>
+                        <td>${t.prioridad}</td>
+                        <td>${t.resueltoPor || t.tecnico}</td>
+                        <td>${t.solucion || "Sin registrar"}</td>
+                        <td>${t.cierre || "—"}</td>
+                    </tr>
+                `;
+            });
+
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel del Técnico - Mesa de Ayuda TI</title>
+    <link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <h2 class="title">Panel del Técnico – Mesa de Ayuda TI</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Ticket</th>
+                    <th>Usuario</th>
+                    <th>Área</th>
+                    <th>Categoría</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+
+            <tbody id="tablaTecnico"></tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            let lista = JSON.parse(localStorage.getItem("tickets")) || [];
+            const tabla = document.getElementById("tablaTecnico");
+
+            lista.forEach((t, index) => {
+
+                // Fila con botón para gestionar ticket
+                tabla.innerHTML += `
+                    <tr>
+                        <td>${t.ticket}</td>
+                        <td>${t.nombre}</td>
+                        <td>${t.area}</td>
+                        <td>${t.categoria}</td>
+                        <td class="${t.prioridad === 'Crítica' ? 'prioridad-critica' :
+                                    t.prioridad === 'Alta' ? 'prioridad-alta' :
+                                    t.prioridad === 'Media' ? 'prioridad-media' : 'prioridad-baja'}">${t.prioridad}</td>
+                        <td>${t.estado}</td>
+                        <td>${t.fecha}</td>
+                        <td>
+                            <button class="btn" onclick="gestionarTicket(${index})">Gestionar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        });
+
+        // Función para gestionar un ticket
+        function gestionarTicket(index) {
+            let lista = JSON.parse(localStorage.getItem("tickets")) || [];
+            let ticket = lista[index];
+
+            let nuevoEstado = prompt(
+                `Ticket: ${ticket.ticket}\n` +
+                `Usuario: ${ticket.nombre}\n` +
+                `Categoría: ${ticket.categoria}\n` +
+                `Prioridad: ${ticket.prioridad}\n` +
+                `SLA: ${ticket.sla}\n\n` +
+                `Estado actual: ${ticket.estado}\n\n` +
+                `Ingrese nuevo estado:\n(Pendiente, En Proceso, Resuelto)`
+            );
+
+            if (!nuevoEstado) return;
+
+            nuevoEstado = nuevoEstado.trim();
+
+            // Validación
+            if (!["Pendiente", "En Proceso", "Resuelto"].includes(nuevoEstado)) {
+                alert("Estado no válido.");
+                return;
+            }
+
+            ticket.estado = nuevoEstado;
+
+            // Si está resuelto, solicitamos la solución
+            if (nuevoEstado === "Resuelto") {
+                let solucion = prompt("Ingrese la solución aplicada:");
+                ticket.solucion = solucion ? solucion : "Solución no registrada";
+                ticket.cierre = new Date().toLocaleString();
+            }
+
+            lista[index] = ticket;
+
+            // Guardar cambios
+            localStorage.setItem("tickets", JSON.stringify(lista));
+
+            // Refrescar
+            alert("Ticket actualizado correctamente.");
+            location.reload();
+        }
+    </script>
+
+</body>
+</html>
